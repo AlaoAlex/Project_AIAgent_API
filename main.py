@@ -60,6 +60,10 @@ configQues = types.GenerateContentConfig(
 
 app = FastAPI()
 
+@app.get("/")
+def home():
+    return "Deu tudo certo!"
+
 @app.post("/api/processar_pdf")
 def processar_pdf(pdf_bytes: bytes = Body(..., media_type="application/pdf")):
     if not pdf_bytes:
