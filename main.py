@@ -92,9 +92,16 @@ def processar_pdf(pdf_bytes: bytes = Body(..., media_type="application/pdf")):
     contents=contentResume,
     config=configRes,)
     
+    resume_obj: ResumeModel | None = resume.parsed
+    if resume_obj is None:
+        raise HTTPException(
+            status_code=502,
+            detail="Falha ao estruturar o resumo a partir do modelo.",
+        )
+    
     prompt_questoes = f"""Você é um elaborador de questões educacionais.
     Baseie-se exclusivamente no conteúdo abaixo:
-    {resume.text}
+    {resume_obj.resumo}
     Regras:
     1. Elabore exatamente 5 questões numeradas de "1" a "5".
     2. Cada questão deve ter um enunciado objetivo sobre um conceito ou fato presente no material fornecido.
@@ -119,6 +126,6 @@ def processar_pdf(pdf_bytes: bytes = Body(..., media_type="application/pdf")):
         )
 
     return {
-        "resumo": resume.text,
+        "resumo": resume_obj.model_dump(),
         "questoes": [q.model_dump() for q in quiz_obj.questoes],
     }
